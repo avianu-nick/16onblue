@@ -102,6 +102,14 @@ br.mb{display:none}
     <span class="jp" lang="ja">色を反転</span></button>
 </p>
 <div class="grain" aria-hidden="true"></div>
+<style>
+/* Reduce Motion: skip the intro and show everything in its finished state */
+@media (prefers-reduced-motion:reduce){
+  .logo .mono{fill-opacity:1;stroke-dashoffset:0;stroke-width:0}
+  .logo .word{clip-path:none;transform:none}
+  .mark .place,.corner{opacity:1}
+}
+</style>
 
 <script>
 (function(){
@@ -143,8 +151,8 @@ br.mb{display:none}
   function frame(now){
     var t=(now-t0)/1000, intro=reduce?1:Math.min(1,t/2.4);
     intro=1-Math.pow(1-intro,3);
-    look.x+=((ptr.active?ptr.nx:0)+tilt.x-look.x)*0.04;
-    look.y+=((ptr.active?ptr.ny:0)+tilt.y-look.y)*0.04;
+    if(!reduce){look.x+=((ptr.active?ptr.nx:0)+tilt.x-look.x)*0.04;
+    look.y+=((ptr.active?ptr.ny:0)+tilt.y-look.y)*0.04;}
     var tm=reduce?8:t;
     var yaw=0.45*Math.sin(tm*0.11)+look.x*0.7, pitch=0.28+0.12*Math.sin(tm*0.09)+look.y*0.5, roll=-0.5;
     var cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),cr=Math.cos(roll),sr=Math.sin(roll);
@@ -181,7 +189,7 @@ br.mb{display:none}
       if(intro<1 && TH[i]>dens+(1-intro)*0.5) continue;
       var sz=SZ[i]; ctx.fillRect(px,py,sz,sz);
     }
-    if(!reduce) requestAnimationFrame(frame);
+    requestAnimationFrame(frame);
   }
 
   function setTheme(next){
@@ -189,7 +197,7 @@ br.mb{display:none}
     document.querySelector('meta[name=theme-color]').setAttribute('content',next==='navy'?'#1B1B64':'#FAEEDC');
     document.getElementById('flip').setAttribute('aria-pressed',next==='navy');
     try{localStorage.setItem('16ob-theme',next)}catch(_){}
-    readTheme(); if(reduce) requestAnimationFrame(frame);
+    readTheme();
   }
   function flip(){ setTheme(root.getAttribute('data-theme')==='navy'?'cream':'navy'); askTilt() }
   try{var saved=localStorage.getItem('16ob-theme'); if(saved==='navy') setTheme('navy')}catch(_){}
@@ -219,7 +227,7 @@ br.mb{display:none}
   }
   try{ if(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission!=='function') addEventListener('deviceorientation',onTilt) }catch(_){}
 
-  addEventListener('resize',function(){build(); if(reduce) requestAnimationFrame(frame)});
+  addEventListener('resize',build);
   build(); readTheme(); requestAnimationFrame(frame);
 })();
 </script>
